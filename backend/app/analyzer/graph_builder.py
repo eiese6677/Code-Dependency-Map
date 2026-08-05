@@ -85,6 +85,7 @@ def build_result(
     call_edges: set[tuple[str, str]],
     classes: dict[str, ClassNode],
     inheritance_edges: list[InheritanceEdge],
+    entry_points: set[str],
 ) -> AnalysisResult:
 
     cycles, cycle_edges = build_cycles(graph)
@@ -128,4 +129,6 @@ def build_result(
             inheritance_edges,
             key=lambda e: (e.source, e.target),
         ),
+        entry_points=sorted(entry_points),
+        suggestions=[]
     )

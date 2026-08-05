@@ -9,13 +9,13 @@ export function DetailsPanel() {
     const fn = analysis?.functions.find((item) => item.id === selectedId)
     if (!fn) return <aside className="details-panel empty-details">함수를 선택하세요.</aside>
 
-    const dependencies = analysis?.function_edges
-      .filter((edge) => edge.source === fn.id)
-      .map((edge) => edge.target) || []
+    const dependencies = analysis?.function_edges?.filter(
+      (edge) => edge.source === fn.id
+    ).map(edge => edge.target) || []
 
-    const dependents = analysis?.function_edges
-      .filter((edge) => edge.target === fn.id)
-      .map((edge) => edge.source) || []
+    const dependents = analysis?.function_edges?.filter(
+      (edge) => edge.target === fn.id
+    ).map(edge => edge.source) || []
 
     const renderFunctions = (ids: string[], empty: string) => ids.length ? (
       <div className="relation-list">
@@ -43,6 +43,10 @@ export function DetailsPanel() {
         <div className="metric-grid">
           <div><span>시작 라인</span><strong>{fn.lineno}</strong></div>
           <div><span>끝 라인</span><strong>{fn.end_lineno || '-'}</strong></div>
+          <div>
+            <span>길이</span>
+            <strong>{fn.length}줄</strong>
+          </div>
           <div><span>클래스</span><strong>{fn.class_name || '글로벌'}</strong></div>
           <div><span>호출하는 함수</span><strong>{dependencies.length}</strong></div>
           <div><span>호출받는 함수</span><strong>{dependents.length}</strong></div>
@@ -102,6 +106,23 @@ export function DetailsPanel() {
       <section className="detail-section">
         <h3><Files size={16} /> 변경 시 영향받는 파일 ({node.impact.length})</h3>
         {renderFiles(node.impact, '변경 영향이 다른 파일로 전파되지 않습니다.')}
+      </section>
+      <section className="detail-section">
+        <h3>
+          수정 추천
+        </h3>
+
+        {analysis?.suggestions
+          .filter((issue) => issue.target === node.id)
+          .map((issue) => (
+            <div key={issue.target + issue.title}>
+              <strong>{issue.title}</strong>
+              <p>{issue.description}</p>
+              <small>Priority: {issue.priority}</small>
+            </div>
+          ))
+        }
+
       </section>
     </aside>
   )

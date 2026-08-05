@@ -3,6 +3,10 @@ export interface Metrics {
   functions: number
   classes: number
   imports: number
+
+  complexity?: number
+  avg_function_length?: number
+  maintainability?: number
 }
 
 export interface GraphNode {
@@ -31,6 +35,7 @@ export interface FunctionNode {
   class_name: string | null
   lineno: number
   end_lineno: number | null
+  length: number
 }
 
 export interface FunctionEdge {
@@ -38,16 +43,38 @@ export interface FunctionEdge {
   target: string
 }
 
+
 export interface ClassNode {
   id: string
   name: string
   file: string
   bases: string[]
+  methods: number
 }
 
 export interface InheritanceEdge {
   source: string
   target: string
+}
+
+export interface Suggestion {
+  target: string
+  priority: string
+  title: string
+  description: string
+}
+
+export interface QualityReport {
+  score: number
+  suggestions: Suggestion[]
+}
+
+export interface QualityIssue {
+  category: string
+  severity: string
+  target: string
+  message: string
+  evidence: string
 }
 
 export interface Analysis {
@@ -58,13 +85,18 @@ export interface Analysis {
     folders: number
     cycles: number
   }
+
   nodes: GraphNode[]
   edges: GraphEdge[]
   cycles: string[][]
+
   functions: FunctionNode[]
   function_edges: FunctionEdge[]
+
   classes: ClassNode[]
   inheritance_edges: InheritanceEdge[]
+
+  suggestions: Suggestion[]
 }
 
 export type FileTreeNode = {

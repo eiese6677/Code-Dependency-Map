@@ -11,6 +11,9 @@ from .dependency import build_dependency_graph
 from .graph_builder import build_result
 from .utils import normalize_path, IGNORED_PARTS
 
+from .metrics import calculate_metrics
+from .quality import analyze_quality
+from .suggestions import generate_suggestions
 
 def load_sources(
     files: list[tuple[str, bytes]],
@@ -82,7 +85,6 @@ def analyze_project(
         parsed
     )
 
-
     # 4. Resolve imports
     imported_defs = resolve_imports(
         parsed,
@@ -117,9 +119,8 @@ def analyze_project(
         modules,
     )
 
-
     # 8. Build API result
-    return build_result(
+    result = build_result(
         project_name=project_name,
         sources=sources,
         metrics=metrics,
@@ -129,4 +130,20 @@ def analyze_project(
         call_edges=call_edges,
         classes=symbols.classes,
         inheritance_edges=inheritance_edges,
+        entry_points=symbols.entry_points,
     )
+
+    metrics = calculate_metrics(result)
+
+    quality = analyze_quality(
+        result,
+        metrics,
+    )
+
+    result.suggestions = generate_suggestions(
+        result,
+        quality,
+        metrics,
+    )
+
+    return result
